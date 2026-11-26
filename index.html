@@ -1,0 +1,618 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, minimum-scale=1.0, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<title>ECO Functional Club · Meta Ads Noviembre</title>
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.5.1" integrity="sha384-jb8JQMbMoBUzgWatfe6COACi2ljcDdZQ2OxczGA3bGNeWe+6DChMTBJemed7ZnvJ" crossorigin="anonymous"></script>
+<style>
+/* Neon dark theme (always dark) */
+:root{
+  color-scheme:dark;
+  --bg:#050b18; --card:#0a1426; --head:#030916; --text:#e8f4ff; --muted:#8aa4c4; --line:rgba(0,212,255,.16); --soft:rgba(0,212,255,.08);
+  --gasto:#00d4ff; --alcance:#2bffb1; --conv:#ff9f1c; --res:#c15cff; --hook:#ffe14d; --consumo:#ff4fa3;
+  --lvl:#2a5cff; --lvlTop:#00f0ff; --ok:#3dff8a; --bad:#ff4d6d; --warnBg:rgba(255,159,28,.1); --warnTx:#ffc46b;
+  --glow:0 0 0 1px rgba(0,212,255,.18), 0 0 18px rgba(0,212,255,.10), inset 0 0 24px rgba(0,212,255,.04);
+  --px:clamp(16px,4vw,32px); --gap:clamp(10px,1.6vw,16px); --r:14px;
+}
+*{margin:0;padding:0;box-sizing:border-box}
+html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
+/* Never let anything widen the page: iOS would zoom the whole page out and leave a blank strip */
+html,body{max-width:100%;overflow-x:hidden}
+@supports (overflow:clip){html,body{overflow-x:clip}}
+main.wrap,.card,.block{max-width:100%}
+button,a,summary{-webkit-tap-highlight-color:transparent}
+body{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;color:var(--text);line-height:1.45;font-size:clamp(13px,1.4vw,15px);
+  background:radial-gradient(1200px 600px at 85% -10%,rgba(0,140,255,.16),transparent 60%),radial-gradient(900px 500px at 20% 110%,rgba(0,255,200,.07),transparent 60%),var(--bg);background-attachment:fixed}
+.layout{display:grid;grid-template-columns:272px minmax(0,1fr);min-height:100vh;min-height:100dvh}
+body.lock{overflow:hidden}
+.wrap{max-width:1400px;width:100%;margin:0 auto;padding:var(--gap) var(--px) 40px}
+@supports (padding: env(safe-area-inset-left)){.wrap{padding-right:max(var(--px),env(safe-area-inset-right));padding-bottom:max(40px,calc(env(safe-area-inset-bottom) + 24px))}}
+/* Sidebar menu */
+.side{position:sticky;top:0;height:100vh;height:100dvh;overflow-y:auto;background:linear-gradient(180deg,#041029,var(--head));color:#fff;padding:22px 18px;display:flex;flex-direction:column;gap:22px;z-index:30;border-right:1px solid var(--line);box-shadow:4px 0 30px rgba(0,212,255,.06)}
+.brand{display:flex;gap:10px;align-items:center}
+.brand .logo{width:38px;height:38px;border-radius:10px;background:transparent;border:1.5px solid var(--gasto);color:var(--gasto);display:grid;place-items:center;font-weight:800;font-size:15px;flex:none;box-shadow:0 0 14px rgba(0,212,255,.45),inset 0 0 10px rgba(0,212,255,.25);text-shadow:0 0 8px rgba(0,212,255,.8)}
+.brand h1{font-size:16px;font-weight:700;line-height:1.2}
+.brand small{display:block;font-size:12px;opacity:.65;font-weight:400}
+.intro{background:rgba(0,212,255,.05);border:1px solid var(--line);border-radius:10px;padding:12px;margin-top:-6px}
+.intro p{font-size:12px;line-height:1.5;color:#b9d3ee;margin-top:6px}
+.intro p:first-of-type{margin-top:0}
+.intro b{color:var(--gasto);font-weight:700}
+.intro .next{border-left:2px solid var(--alcance);padding-left:8px;color:#d7fff0}
+.side .lbl{font-size:10.5px;text-transform:uppercase;letter-spacing:.8px;opacity:.55;margin-bottom:8px}
+.nav{display:flex;flex-direction:column;gap:2px}
+.nav a{display:flex;align-items:center;gap:10px;color:rgba(255,255,255,.78);text-decoration:none;padding:9px 10px;border-radius:8px;font-size:13.5px;border-left:3px solid transparent}
+.nav a svg{width:17px;height:17px;flex:none;stroke:currentColor;fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.nav a:hover{background:rgba(255,255,255,.07);color:#fff}
+.nav a.act{background:linear-gradient(90deg,rgba(0,212,255,.18),rgba(0,212,255,.02));color:var(--gasto);font-weight:600;border-left-color:var(--gasto);text-shadow:0 0 8px rgba(0,212,255,.6)}
+.fgroup{display:flex;flex-direction:column}
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+.chip{border:1px solid rgba(0,212,255,.35);background:rgba(0,212,255,.04);color:#cfeaff;padding:6px 12px;border-radius:999px;cursor:pointer;font-size:13px;transition:all .15s}
+.chip:hover{border-color:var(--gasto);color:#fff}
+.chip.on{background:var(--gasto);color:#021024;border-color:var(--gasto);font-weight:700;box-shadow:0 0 14px rgba(0,212,255,.7)}
+.dates{display:grid;grid-template-columns:auto 1fr;gap:8px;align-items:center;font-size:12px}
+.dates span{opacity:.65}
+.dates input{background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.3);color:#fff;border-radius:6px;padding:6px 8px;font-size:13px;color-scheme:dark;width:100%}
+.dates button{grid-column:1/-1;background:transparent;border:1px solid rgba(255,255,255,.3);color:#fff;border-radius:6px;padding:7px 10px;cursor:pointer;font-size:12px}
+.side .foot{margin-top:auto;font-size:11px;opacity:.5}
+.mtop{display:none}
+.backdrop{display:none}
+h2.sec{scroll-margin-top:16px}
+@media (max-width:980px){
+  body{background-attachment:scroll}
+  .layout{grid-template-columns:minmax(0,1fr)}
+  .dates input{font-size:16px}
+  .side{padding-bottom:max(22px,env(safe-area-inset-bottom))}
+  .mtop{display:flex;align-items:center;gap:12px;position:sticky;top:0;z-index:20;background:var(--head);color:#fff;border-bottom:1px solid var(--line);box-shadow:0 4px 20px rgba(0,212,255,.08);padding:10px var(--px);padding-top:max(10px,env(safe-area-inset-top))}
+  .mtop button{background:transparent;border:1px solid rgba(255,255,255,.3);color:#fff;border-radius:8px;width:38px;height:38px;font-size:18px;cursor:pointer}
+  .mtop b{font-size:15px}
+  .side{position:fixed;left:0;top:0;width:min(300px,86vw);transform:translateX(-100%);transition:transform .25s ease;padding-left:max(18px,env(safe-area-inset-left))}
+  .side.open{transform:none;box-shadow:8px 0 30px rgba(0,0,0,.35)}
+  .backdrop.open{display:block;position:fixed;inset:0;background:rgba(0,0,0,.45);z-index:25}
+  h2.sec{scroll-margin-top:70px}
+}
+.notice{background:var(--warnBg);color:var(--warnTx);border:1px solid rgba(255,159,28,.35);border-radius:8px;padding:10px 14px;margin-bottom:var(--gap);font-size:13px}
+.notice:empty{display:none}
+h2.sec{font-size:clamp(14px,1.6vw,16px);margin:clamp(18px,3vw,28px) 0 12px;text-transform:uppercase;letter-spacing:1.6px;color:var(--gasto);text-shadow:0 0 10px rgba(0,212,255,.55);display:flex;align-items:center;gap:12px}
+h2.sec::after{content:"";flex:1;height:1px;background:linear-gradient(90deg,rgba(0,212,255,.5),transparent)}
+.block{margin-bottom:14px}
+.block h3{font-size:12px;text-transform:uppercase;letter-spacing:.6px;color:var(--muted);margin-bottom:8px;display:flex;align-items:center;gap:8px}
+.block h3 i{width:10px;height:10px;border-radius:3px;display:inline-block;box-shadow:0 0 8px currentColor}
+.kpis{display:grid;grid-template-columns:repeat(4,1fr);gap:var(--gap)}
+@media (max-width:1100px){.kpis{grid-template-columns:repeat(3,1fr)}}
+@media (max-width:840px){.kpis{grid-template-columns:repeat(2,1fr)}}
+.ktabs{display:none}
+#tSem th:first-child,#tSem td:first-child,#tReg th:first-child,#tReg td:first-child{position:sticky;left:0;background:var(--card);z-index:1}
+@media (max-width:640px){
+  #tCat thead{display:none}
+  #tCat tbody{display:grid;gap:10px}
+  #tCat tr{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px 14px;background:rgba(0,212,255,.04);border:1px solid var(--line);border-radius:12px;padding:12px 14px}
+  #tCat td{border:0;padding:0;white-space:normal;text-align:left;display:flex;flex-direction:column;font-size:13.5px;color:#fff}
+  #tCat td::before{content:attr(data-l);font-size:10px;text-transform:uppercase;letter-spacing:.4px;color:var(--muted);margin-bottom:1px}
+  #tCat td:first-child{grid-column:1/-1;font-size:15px;color:var(--gasto);padding-bottom:6px;border-bottom:1px solid var(--line);margin-bottom:2px}
+  #tCat td:first-child::before{display:none}
+  #tCat tbody tr:hover td{background:none}
+  #tRmk th,#tRmk td{white-space:normal;padding:8px 6px;font-size:12.5px}
+  #tRmk th:nth-child(4),#tRmk td:nth-child(4){display:none}
+}
+@media (max-width:640px){
+  .ktabs{display:flex;gap:6px;overflow-x:auto;scroll-snap-type:x mandatory;-webkit-overflow-scrolling:touch;scrollbar-width:none;margin:0 calc(var(--px) * -1) 12px;padding:2px var(--px) 6px}
+  .ktabs::-webkit-scrollbar{display:none}
+  .ktabs button{flex:none;scroll-snap-align:start;display:flex;align-items:center;gap:6px;border:1px solid var(--line);background:var(--card);color:#b9d3ee;border-radius:999px;padding:8px 14px;font-size:13px;font-weight:600;white-space:nowrap}
+  .ktabs button i{width:8px;height:8px;border-radius:2px;box-shadow:0 0 6px currentColor}
+  .ktabs button.on{color:#021024;background:var(--tab);border-color:var(--tab);box-shadow:0 0 12px color-mix(in srgb,var(--tab) 70%,transparent)}
+  .ktabs button span{font-weight:400;opacity:.75}
+  .block{display:none;animation:kin .25s ease}
+  .block.show{display:block}
+  .block h3{display:none}
+  .kpis{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+  .kpi{padding:11px 12px}
+  .kpi.hero{grid-column:1/-1}
+  .kpi .l{font-size:11.5px;line-height:1.3}
+  .kpi .v{font-size:clamp(17px,5.2vw,21px);line-height:1.2;margin:4px 0 2px}
+  .kpi.hero .v{font-size:clamp(22px,7vw,28px)}
+  .kpi .v small{font-size:.55em;font-weight:600;opacity:.7;margin-left:2px}
+  .kpi .n{font-size:10.5px;line-height:1.3;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+  .kpi .tag{display:block;width:max-content;margin:3px 0 0}
+  .kdots{display:flex;justify-content:center;gap:6px;margin-top:12px}
+  .kdots b{width:6px;height:6px;border-radius:50%;background:var(--line);transition:all .2s}
+  .kdots b.on{width:18px;border-radius:3px;background:var(--gasto);box-shadow:0 0 8px var(--gasto)}
+}
+@media (min-width:641px){.kdots{display:none}.kpi .v small{font-size:.6em;font-weight:600;opacity:.75;margin-left:3px}}
+@keyframes kin{from{opacity:0;transform:translateX(12px)}to{opacity:1;transform:none}}
+@media (prefers-reduced-motion:reduce){.block{animation:none}}
+.kpi{background:linear-gradient(160deg,rgba(0,212,255,.06),transparent 55%),var(--card);border-radius:var(--r);padding:14px 16px;border:1px solid var(--line);border-top:2px solid var(--accent,var(--line));box-shadow:var(--glow),0 -6px 18px -12px var(--accent,transparent);transition:transform .15s,box-shadow .15s}
+@media (hover:hover){.kpi:hover{transform:translateY(-2px);box-shadow:var(--glow),0 0 22px -6px var(--accent,transparent)}}
+.kpi .l{font-size:12px;color:var(--muted)}
+.kpi .v{font-size:clamp(18px,2.2vw,24px);font-weight:700;margin:2px 0;font-variant-numeric:tabular-nums;color:#fff;text-shadow:0 0 12px color-mix(in srgb,var(--accent,#00d4ff) 55%,transparent)}
+.kpi .n{font-size:11px;color:var(--muted)}
+.tag{display:inline-block;font-size:11px;font-weight:600;padding:1px 7px;border-radius:999px;margin-left:4px}
+.tag.ok{color:var(--ok);background:color-mix(in srgb,var(--ok) 14%,transparent)}
+.tag.bad{color:var(--bad);background:color-mix(in srgb,var(--bad) 14%,transparent)}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:var(--gap)}
+@media (max-width:980px){.grid2{grid-template-columns:1fr}}
+.card{background:linear-gradient(170deg,rgba(0,212,255,.05),transparent 40%),var(--card);border-radius:var(--r);padding:clamp(14px,2vw,22px);border:1px solid var(--line);box-shadow:var(--glow);overflow:visible;margin-bottom:var(--gap);min-width:0}
+.card h4{font-size:clamp(14px,1.6vw,16px);color:#fff}
+.card .sub{color:var(--muted);font-size:13px;margin:2px 0 8px}
+.strip{display:flex;flex-wrap:wrap;gap:6px;margin:2px 0 8px}
+.strip span{font-size:12px;color:#b9d3ee;background:rgba(0,212,255,.06);border:1px solid var(--line);border-radius:8px;padding:4px 9px}
+.strip b{color:#fff}
+.strip .m{border-color:color-mix(in srgb,var(--conv) 60%,transparent);background:color-mix(in srgb,var(--conv) 12%,transparent)}
+.strip .m b{color:var(--conv);font-size:14px;text-shadow:0 0 8px color-mix(in srgb,var(--conv) 60%,transparent)}
+.badge{display:inline-block;font-size:11px;background:var(--soft);color:#9fdcff;border:1px solid var(--line);border-radius:6px;padding:2px 8px;margin-bottom:8px}
+.cw{position:relative;height:clamp(260px,60vw,360px);overflow:visible}
+.cw.tall{height:clamp(300px,70vw,420px)}
+.cw.xtall{height:520px}
+.empty{position:absolute;inset:0;display:none;align-items:center;justify-content:center;text-align:center;color:var(--muted);padding:20px;background:var(--card)}
+details{margin-top:10px;font-size:13px;color:var(--muted)}
+details summary{cursor:pointer;color:var(--text);font-weight:600}
+details p,details li{margin-top:6px}
+details ul{padding-left:18px}
+.tw{overflow-x:auto;-webkit-overflow-scrolling:touch}
+table{width:100%;border-collapse:collapse;font-size:13px;font-variant-numeric:tabular-nums}
+th{text-align:left;font-size:11px;text-transform:uppercase;letter-spacing:.5px;color:#7fd8ff;padding:8px 10px;border-bottom:1px solid rgba(0,212,255,.4);white-space:nowrap}
+td{padding:8px 10px;border-bottom:1px solid var(--line);white-space:nowrap}
+tbody tr:hover td{background:rgba(0,212,255,.05)}
+tfoot td{border-top:1px solid rgba(0,212,255,.4);color:#fff}
+td.num,th.num{text-align:right}
+tr.dim td{opacity:.4}
+tr.p1 td:first-child{border-left:3px solid var(--lvlTop)}
+.sw{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:6px;vertical-align:middle}
+.finds{display:grid;grid-template-columns:repeat(3,1fr);gap:var(--gap)}
+@media (max-width:980px){.finds{grid-template-columns:1fr}}
+.fdrop{margin-bottom:var(--gap)}
+.fdrop>summary{list-style:none;cursor:pointer;display:flex;align-items:center;justify-content:space-between;gap:12px;background:linear-gradient(90deg,rgba(193,92,255,.12),rgba(0,212,255,.04)),var(--card);border:1px solid var(--line);border-radius:var(--r);padding:14px 18px;font-weight:600;color:#fff;box-shadow:var(--glow);transition:border-color .15s}
+.fdrop>summary::-webkit-details-marker{display:none}
+.fdrop>summary:hover{border-color:var(--res)}
+.fdrop>summary i{width:10px;height:10px;border-right:2px solid var(--res);border-bottom:2px solid var(--res);transform:rotate(45deg);transition:transform .2s;flex:none;margin-top:-4px}
+.fdrop[open]>summary{margin-bottom:var(--gap)}
+.fdrop[open]>summary i{transform:rotate(-135deg);margin-top:4px}
+.find{background:linear-gradient(170deg,rgba(193,92,255,.07),transparent 45%),var(--card);border:1px solid var(--line);border-radius:var(--r);padding:18px;box-shadow:var(--glow)}
+.find h5{color:#fff}
+.find b.k{display:block;font-size:12px;color:var(--muted);text-transform:uppercase;letter-spacing:.5px}
+.find h5{font-size:15px;margin:4px 0 8px}
+.find p{font-size:13px;margin-bottom:8px}
+.find .rec{border-left:3px solid var(--gasto);padding-left:10px}
+footer{color:var(--muted);font-size:12px;margin-top:24px}
+#chartTip{position:absolute;left:0;top:0;z-index:60;pointer-events:none;opacity:0;visibility:hidden;transition:opacity .15s;
+  max-width:min(300px,calc(100vw - 16px));background:rgba(3,12,30,.96);border:1px solid rgba(0,212,255,.6);border-radius:10px;padding:10px 12px;
+  box-shadow:0 0 18px rgba(0,212,255,.35);font-size:13px;line-height:1.45;color:#cfeaff}
+#chartTip .tt{color:#fff;font-weight:700;margin-bottom:4px;white-space:normal}
+#chartTip .tl{display:flex;align-items:center;gap:6px;white-space:normal}
+#chartTip .tl i{width:9px;height:9px;border-radius:2px;flex:none}
+@media print{.side,.mtop,.backdrop{display:none}.layout{display:block}.card,.kpi,.find{break-inside:avoid}}
+.chip:disabled{cursor:default}
+@media (max-width:640px){
+  #tSem thead{display:none}
+  #tSem tbody{display:grid;gap:10px}
+  #tSem tr{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px 14px;background:rgba(0,212,255,.04);border:1px solid var(--line);border-radius:12px;padding:12px 14px}
+  #tSem td{border:0;padding:0;white-space:normal;text-align:left;display:flex;flex-direction:column;font-size:13.5px;color:#fff}
+  #tSem td::before{content:attr(data-l);font-size:10px;text-transform:uppercase;letter-spacing:.4px;color:var(--muted);margin-bottom:1px}
+  #tSem td:first-child{grid-column:1/-1;font-size:15px;color:var(--gasto);padding-bottom:6px;border-bottom:1px solid var(--line);margin-bottom:2px}
+  #tSem td:first-child::before{display:none}
+  #tSem tbody tr:hover td{background:none}
+}
+</style>
+</head>
+<body>
+<div class="mtop"><button id="menuBtn" aria-label="Abrir menú">☰</button><b>ECO Functional Club · Meta Ads</b></div>
+<div class="backdrop" id="backdrop"></div>
+<div id="chartTip" role="status" aria-live="polite"></div>
+<div class="layout">
+<aside class="side" id="side">
+  <div class="brand"><div class="logo">EC</div><h1>ECO Functional Club<small>Rendimiento Meta Ads · Noviembre</small></h1></div>
+  <div class="intro">
+    <div class="lbl">Resumen · 1 al 25 de noviembre</div>
+    <p>Con una inversión de <b>$643.955</b>, las campañas generaron <b>225 conversaciones</b> por WhatsApp a <b>$2.862</b> cada una y llegaron a cerca de <b>38.900 personas</b>.</p>
+    <p>El tráfico es de calidad: <b>45 de cada 100</b> personas que hacen clic terminan escribiendo (la meta es 40).</p>
+    <p>La mejor semana fue la del 16 al 22, con el costo por conversación en <b>$2.216</b>: <b>30 % menos</b> que en la primera semana.</p>
+    <p class="next">Siguiente paso: mantener la pauta sin pausas, pasar presupuesto de lunes y martes a los días que cuestan menos y renovar los primeros 3 segundos de los videos para superar el 30 % de Hook.</p>
+  </div>
+  <nav>
+    <div class="lbl">Secciones</div>
+    <div class="nav" id="nav">
+      <a href="#s-kpis"><svg viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/></svg>Tarjetas de métricas</a>
+      <a href="#s-video"><svg viewBox="0 0 24 24"><rect x="2" y="5" width="15" height="14" rx="2"/><path d="M17 10l5-3v10l-5-3z"/></svg>Video y embudo</a>
+      <a href="#s-inv"><svg viewBox="0 0 24 24"><path d="M3 3v18h18"/><path d="M7 15l4-4 3 3 6-6"/></svg>Inversión y resultados</a>
+      <a href="#s-sem"><svg viewBox="0 0 24 24"><path d="M3 6h18M3 12h18M3 18h18"/></svg>Detalle diario</a>
+      <a href="#s-find"><svg viewBox="0 0 24 24"><path d="M9 18h6M10 22h4"/><path d="M12 2a7 7 0 0 0-4 12.7V17h8v-2.3A7 7 0 0 0 12 2z"/></svg>Hallazgos</a>
+    </div>
+  </nav>
+  <div class="fgroup"><div class="lbl">Campaña</div>
+    <div class="chips"><button class="chip on" aria-pressed="true" disabled>Venta (toda la cuenta)</button></div>
+    <p style="font-size:11.5px;color:#8aa4c4;margin-top:6px;line-height:1.4">Toda la inversión del mes fue de la campaña de venta. Por eso no hay filtro por campaña.</p>
+  </div>
+  <div class="fgroup"><div class="lbl">Rango de fechas (noviembre)</div>
+    <div class="dates">
+      <span>Desde</span><input type="date" id="d1" min="2026-11-01" max="2026-11-25" value="2026-11-01">
+      <span>Hasta</span><input type="date" id="d2" min="2026-11-01" max="2026-11-25" value="2026-11-25">
+      <button id="dReset">Mes completo</button>
+    </div>
+  </div>
+  <div class="foot">IDEAR Marketing Digital</div>
+</aside>
+<main class="wrap">
+
+<div class="notice" id="notice"></div>
+
+<div id="selInfo" style="display:inline-block;background:var(--card);border:1px solid var(--line);border-left:3px solid var(--gasto);border-radius:8px;padding:8px 12px;font-size:13px;font-weight:600;color:#cfeaff;box-shadow:var(--glow)"></div>
+
+<h2 class="sec" id="s-kpis">Tarjetas de métricas</h2>
+<p class="sub" style="color:var(--muted);font-size:13px;margin:-4px 0 12px">No hay datos de octubre para comparar, así que las tarjetas no muestran variación frente al mes anterior.</p>
+<div id="kpiBlocks"></div>
+
+<h2 class="sec" id="s-video">Video y embudo</h2>
+<div class="grid2">
+  <div class="card">
+    <h4>1 · % Hook y % Consumo por día</h4>
+    <div class="sub">Si los videos captan la atención en los primeros 3 segundos y si la mantienen después.</div>
+    <span class="badge">Responde al filtro de fechas</span>
+    <div class="cw"><canvas id="c1"></canvas><div class="empty" id="e1"></div></div>
+    <details><summary>Cómo leerla</summary>
+      <ul><li><b>% Hook</b> = reproducciones de 3 s ÷ impresiones. La meta es 30 % o más (línea amarilla punteada).</li>
+      <li><b>% Consumo</b> = ThruPlays ÷ reproducciones de 3 s. La meta es 15 % o más (línea rosa punteada).</li>
+      <li>No aparecen los días con menos de 100 impresiones (2, 21 y 22 de noviembre y los días sin pauta), porque con tan pocos datos el porcentaje no es confiable.</li>
+      <li>Las reproducciones de 3 s y los ThruPlays salen de multiplicar los porcentajes del informe por las impresiones.</li></ul>
+    </details>
+  </div>
+  <div class="card">
+    <h4>2 · Embudo: de impresión a conversación</h4>
+    <div class="sub">Cuánta gente avanza en cada paso, desde ver el anuncio hasta escribir por WhatsApp.</div>
+    <span class="badge">Responde al filtro de fechas</span>
+    <div class="cw"><canvas id="c2"></canvas><div class="empty" id="e2"></div></div>
+    <details><summary>Cómo leerla</summary>
+      <ul><li>Cada barra es un paso. La etiqueta da la cantidad y el % que pasó desde el paso anterior.</li>
+      <li>El eje usa escala logarítmica: así se ven las 225 conversaciones junto a las más de 55.000 impresiones.</li>
+      <li>El paso más débil es de ThruPlay a clic. El paso de clic a conversación supera la meta del 40 %.</li></ul>
+    </details>
+  </div>
+</div>
+
+<h2 class="sec" id="s-inv">Inversión y resultados</h2>
+<div class="grid2">
+  <div class="card">
+    <h4>3 · Inversión y costo por conversación por semana</h4>
+    <div class="sub">Cómo cambia la eficiencia de una semana a otra.</div>
+    <span class="badge">Responde al filtro de fechas</span>
+    <div class="cw"><canvas id="c5"></canvas><div class="empty" id="e5"></div></div>
+    <div class="tw" style="margin-top:14px"><table id="tSem"></table></div>
+    <details><summary>Cómo se definieron las semanas</summary>
+      <p>Semanas de lunes a domingo: 1–8 (incluye el domingo 1 y la pausa del 6 al 9), 9–15, 16–22 y 23–25 (semana parcial, va hasta el corte del informe). Las semanas fuera del rango elegido se ven atenuadas. El alcance (≈) es la suma de los días y puede contar personas repetidas.</p>
+    </details>
+  </div>
+  <div class="card">
+    <h4>4 · Rendimiento por día de la semana</h4>
+    <div class="sub">Qué días de la semana traen más conversaciones y a qué costo.</div>
+    <span class="badge">Responde al filtro de fechas</span>
+    <div class="cw"><canvas id="c6"></canvas><div class="empty" id="e6"></div></div>
+    <details><summary>Cómo leerla</summary>
+      <ul><li>Las barras son las conversaciones (eje izquierdo). La línea es el costo por conversación (eje derecho, COP).</li>
+      <li>Cada día de la semana suma solo 3 o 4 fechas del mes. Tómalo como una tendencia para probar, no como una regla.</li></ul>
+    </details>
+  </div>
+</div>
+
+<h2 class="sec" id="s-sem">Detalle diario</h2>
+<div class="card">
+  <h4>5 · Gasto diario vs. conversaciones iniciadas</h4>
+  <div class="sub">La inversión de cada día frente a las conversaciones de WhatsApp que generó.</div>
+  <span class="badge">Datos diarios · responde al filtro de fechas</span>
+  <div class="strip" id="ss4"></div>
+  <div class="cw"><canvas id="c4"></canvas><div class="empty" id="e4"></div></div>
+  <details><summary>Cómo leerla</summary>
+    <ul><li>Las barras son el gasto del día (eje izquierdo). La línea son las conversaciones iniciadas (eje derecho).</li>
+    <li>Los días en que la línea sube con igual o menos gasto, el costo por conversación baja (aparece en el tooltip).</li>
+    <li>Del 6 al 9 de noviembre no hubo pauta, y el 21 y el 22 casi no hubo entrega.</li>
+    <li>El recuadro superior resume la selección: mensajes recibidos, inversión, costo por mensaje y alcance aproximado.</li>
+    <li>El 1, el 6 y el 7 de noviembre aparecen 4 conversaciones sin inversión. Meta las registra el día en que la persona escribe, aunque haya visto el anuncio antes.</li></ul>
+  </details>
+</div>
+
+<h2 class="sec" id="s-find">Hallazgos y recomendaciones</h2>
+<details class="fdrop" id="findDrop">
+<summary><span>Ver los 3 hallazgos principales y sus recomendaciones</span><i aria-hidden="true"></i></summary>
+<div class="finds">
+  <div class="find"><b class="k">Hallazgo 1 · Costo</b>
+    <h5>La semana del 16 al 22 fue la más eficiente, pero llegar a la gente se está encareciendo</h5>
+    <p>Del 16 al 22 se invirtieron $110.823 y llegaron 50 conversaciones, a <b>$2.216</b> cada una. En la primera semana costaron $3.169 y del 23 al 25, $3.101. En los últimos días el CPM subió a <b>$15.293</b>, un 65 % más que en la primera semana ($9.255). Además, del 6 al 9 no hubo pauta y el 21 y el 22 casi no hubo entrega.</p>
+    <p class="rec"><b>Recomendación:</b> mantener un presupuesto diario estable y sin cortes. Renovar los anuncios y ampliar un poco el público para bajar el CPM, y volver a medir en 7 días.</p>
+  </div>
+  <div class="find"><b class="k">Hallazgo 2 · Días</b>
+    <h5>Lunes y martes son los días más caros; de miércoles a sábado cuesta menos</h5>
+    <p>Los miércoles llegaron 83 conversaciones (<b>37 % del total</b>) a $2.405 cada una. De jueves a sábado costaron entre <b>$2.228 y $2.732</b>. En cambio, los martes costaron <b>$3.809</b> y los lunes <b>$4.348</b>.</p>
+    <p class="rec"><b>Recomendación:</b> pasar parte del presupuesto de lunes y martes a los días de miércoles a sábado. Lanzar ese día las promociones y las publicaciones orgánicas más fuertes. Comparar los resultados en diciembre.</p>
+  </div>
+  <div class="find"><b class="k">Hallazgo 3 · Video</b>
+    <h5>El video retiene y convierte, pero el inicio se queda corto</h5>
+    <p>El Hook del mes fue de <b>28,2 %</b>, debajo de la meta del 30 %. Solo del 23 al 25 llegó a 31,7 %. Después del inicio el video funciona: el Consumo es de <b>26,0 %</b> (meta 15 %) y el 44,7 % de quienes hacen clic escriben (meta 40 %). El CTR es de 0,9 %.</p>
+    <p class="rec"><b>Recomendación:</b> tomar como base el inicio de los anuncios activos del 23 al 25 y probar 2 o 3 versiones de los primeros 3 segundos: una pregunta directa, el resultado del entrenamiento o una persona en movimiento.</p>
+  </div>
+</div>
+</details>
+
+<footer>Elaborado por IDEAR Marketing Digital · Datos de Meta Ads Manager del 1 al 25 de noviembre de 2026 (exportados el 26-nov-2026) · Los informes GENERAL y VENTA tienen las mismas cifras, así que se usa uno solo y nada se cuenta dos veces · Las reproducciones de 3 s y los ThruPlays se calcularon con los porcentajes del informe · Este mes no se exportaron datos por campaña ni por ciudad.</footer>
+</main>
+</div>
+
+<script>
+const D = [{"dia": "2026-11-01", "gasto": 0.0, "alcance": 0.0, "impr": 0.0, "conv": 1.0, "clics": 0.0, "vis": 0.0, "p3": 0.0, "thru": 0.0}, {"dia": "2026-11-02", "gasto": 90.0, "alcance": 15.0, "impr": 19.0, "conv": 0.0, "clics": 0.0, "vis": 22.0, "p3": 3.0, "thru": 0.0}, {"dia": "2026-11-03", "gasto": 61696.0, "alcance": 5980.0, "impr": 7394.0, "conv": 13.0, "clics": 69.0, "vis": 7292.0, "p3": 2118.0, "thru": 488.0}, {"dia": "2026-11-04", "gasto": 68429.0, "alcance": 5275.0, "impr": 6864.0, "conv": 24.0, "clics": 56.0, "vis": 6771.0, "p3": 1929.0, "thru": 480.0}, {"dia": "2026-11-05", "gasto": 9232.0, "alcance": 627.0, "impr": 791.0, "conv": 3.0, "clics": 9.0, "vis": 782.0, "p3": 201.0, "thru": 62.0}, {"dia": "2026-11-06", "gasto": 0.0, "alcance": 0.0, "impr": 0.0, "conv": 2.0, "clics": 0.0, "vis": 0.0, "p3": 0.0, "thru": 0.0}, {"dia": "2026-11-07", "gasto": 0.0, "alcance": 0.0, "impr": 0.0, "conv": 1.0, "clics": 0.0, "vis": 0.0, "p3": 0.0, "thru": 0.0}, {"dia": "2026-11-08", "gasto": 0.0, "alcance": 0.0, "impr": 0.0, "conv": 0.0, "clics": 0.0, "vis": 0.0, "p3": 0.0, "thru": 0.0}, {"dia": "2026-11-09", "gasto": 0.0, "alcance": 0.0, "impr": 0.0, "conv": 0.0, "clics": 0.0, "vis": 0.0, "p3": 0.0, "thru": 0.0}, {"dia": "2026-11-10", "gasto": 48730.0, "alcance": 3341.0, "impr": 4582.0, "conv": 8.0, "clics": 53.0, "vis": 4634.0, "p3": 1293.0, "thru": 370.0}, {"dia": "2026-11-11", "gasto": 65941.0, "alcance": 5136.0, "impr": 6592.0, "conv": 27.0, "clics": 48.0, "vis": 6578.0, "p3": 2167.0, "thru": 581.0}, {"dia": "2026-11-12", "gasto": 33086.0, "alcance": 1510.0, "impr": 2403.0, "conv": 13.0, "clics": 21.0, "vis": 2401.0, "p3": 613.0, "thru": 161.0}, {"dia": "2026-11-13", "gasto": 31165.0, "alcance": 1474.0, "impr": 2401.0, "conv": 6.0, "clics": 25.0, "vis": 2373.0, "p3": 567.0, "thru": 153.0}, {"dia": "2026-11-14", "gasto": 42006.0, "alcance": 1789.0, "impr": 3188.0, "conv": 20.0, "clics": 28.0, "vis": 3154.0, "p3": 745.0, "thru": 178.0}, {"dia": "2026-11-15", "gasto": 36296.0, "alcance": 1357.0, "impr": 2540.0, "conv": 13.0, "clics": 17.0, "vis": 2517.0, "p3": 475.0, "thru": 108.0}, {"dia": "2026-11-16", "gasto": 21765.0, "alcance": 326.0, "impr": 1283.0, "conv": 2.0, "clics": 7.0, "vis": 1249.0, "p3": 147.0, "thru": 41.0}, {"dia": "2026-11-17", "gasto": 25070.0, "alcance": 1157.0, "impr": 2174.0, "conv": 11.0, "clics": 19.0, "vis": 2199.0, "p3": 586.0, "thru": 140.0}, {"dia": "2026-11-18", "gasto": 31955.0, "alcance": 2346.0, "impr": 3311.0, "conv": 20.0, "clics": 31.0, "vis": 3323.0, "p3": 973.0, "thru": 244.0}, {"dia": "2026-11-19", "gasto": 14692.0, "alcance": 917.0, "impr": 1345.0, "conv": 9.0, "clics": 13.0, "vis": 1348.0, "p3": 402.0, "thru": 117.0}, {"dia": "2026-11-20", "gasto": 12540.0, "alcance": 1044.0, "impr": 1241.0, "conv": 8.0, "clics": 10.0, "vis": 1241.0, "p3": 440.0, "thru": 110.0}, {"dia": "2026-11-21", "gasto": 4790.0, "alcance": 418.0, "impr": 456.0, "conv": 0.0, "clics": 2.0, "vis": 433.0, "p3": 145.0, "thru": 28.0}, {"dia": "2026-11-22", "gasto": 11.0, "alcance": 1.0, "impr": 1.0, "conv": 0.0, "clics": 0.0, "vis": 1.0, "p3": 1.0, "thru": 0.0}, {"dia": "2026-11-23", "gasto": 52065.0, "alcance": 1539.0, "impr": 2709.0, "conv": 15.0, "clics": 27.0, "vis": 2772.0, "p3": 732.0, "thru": 207.0}, {"dia": "2026-11-24", "gasto": 51135.0, "alcance": 2984.0, "impr": 3841.0, "conv": 17.0, "clics": 43.0, "vis": 3987.0, "p3": 1373.0, "thru": 388.0}, {"dia": "2026-11-25", "gasto": 33261.0, "alcance": 1673.0, "impr": 2373.0, "conv": 12.0, "clics": 25.0, "vis": 2502.0, "p3": 727.0, "thru": 215.0}];
+const MIN='2026-11-01', MAX='2026-11-25';
+const WEEKS=[['1–8 nov','2026-11-01','2026-11-08'],['9–15 nov','2026-11-09','2026-11-15'],['16–22 nov','2026-11-16','2026-11-22'],['23–25 nov','2026-11-23','2026-11-25']];
+const WD=['Lunes','Martes','Miércoles','Jueves','Viernes','Sábado','Domingo'];
+let charts = {};
+
+const css = n => getComputedStyle(document.documentElement).getPropertyValue(n).trim();
+const nf = new Intl.NumberFormat('es-CO',{maximumFractionDigits:0});
+const cop = v => v==null||!isFinite(v) ? 'n/d' : '$'+nf.format(Math.round(v))+' COP';
+const copS = v => v==null||!isFinite(v) ? 'n/d' : '$'+nf.format(Math.round(v));
+const int = v => v==null||!isFinite(v) ? 'n/d' : nf.format(Math.round(v));
+const pct = v => v==null||!isFinite(v) ? 'n/d' : v.toFixed(1).replace('.',',')+' %';
+const dec2 = v => v==null||!isFinite(v) ? 'n/d' : v.toFixed(2).replace('.',',');
+const div = (a,b) => b ? a/b : null;
+const pd = (a,b) => b ? pct(a/b*100) : 'n/d';
+const sum = (L,k) => L.reduce((s,x)=>s+(x[k]||0),0);
+const dLabel = s => +s.split('-')[2]+'-nov';
+const wday = s => (new Date(s+'T12:00:00').getDay()+6)%7;
+
+const valueLabels = {
+  id:'valueLabels',
+  afterDatasetsDraw(chart){
+    const {ctx} = chart;
+    chart.data.datasets.forEach((ds,i)=>{
+      if(!ds.valueLabel) return;
+      const meta = chart.getDatasetMeta(i); if(meta.hidden) return;
+      ctx.save(); ctx.font = (chart.width<560?'9px':'11px')+' system-ui,sans-serif';
+      ctx.fillStyle = css('--text'); ctx.textAlign='center'; ctx.textBaseline='bottom';
+      meta.data.forEach((el,j)=>{
+        const t = ds.valueLabel(ds.data[j], j); if(t==null) return;
+        if(chart.options.indexAxis==='y'){ ctx.textAlign='left'; ctx.textBaseline='middle'; ctx.fillText(t, el.x+4, el.y); }
+        else ctx.fillText(t, el.x, el.y-3);
+      });
+      ctx.restore();
+    });
+  }
+};
+const neonGlow = {
+  id:'neonGlow',
+  beforeDatasetDraw(chart, {meta}){
+    const ds = chart.data.datasets[meta.index], c = ds.borderColor && ds.type==='line' ? ds.borderColor : ds.backgroundColor;
+    const ctx = chart.ctx; ctx.save();
+    ctx.shadowColor = Array.isArray(c) ? c[c.length-1] : c; ctx.shadowBlur = ds.type==='line' ? 12 : 10;
+  },
+  afterDatasetDraw(chart){ chart.ctx.restore(); }
+};
+Chart.register(valueLabels, neonGlow);
+
+const tipEl = document.getElementById('chartTip');
+const TIP_HOLD_MS = 3000;
+let tipTouch = false, tipHolding = false, tipTimer = null;
+const escHtml = s => String(s).replace(/[&<>]/g, ch => ({'&':'&amp;','<':'&lt;','>':'&gt;'}[ch]));
+function hideTip(){ tipEl.style.opacity = 0; tipEl.style.visibility = 'hidden'; }
+function extTip({chart, tooltip}){
+  if(tooltip.opacity === 0){ if(!tipHolding) hideTip(); return; }
+  const lines = [];
+  (tooltip.body||[]).forEach((b,i)=>b.lines.filter(Boolean).forEach(l=>lines.push(`<div class="tl"><i style="background:${tooltip.labelColors[i].backgroundColor}"></i>${escHtml(l)}</div>`)));
+  (tooltip.afterBody||[]).filter(Boolean).forEach(l=>lines.push(`<div class="tl">${escHtml(l)}</div>`));
+  tipEl.innerHTML = (tooltip.title||[]).filter(Boolean).map(t=>`<div class="tt">${escHtml(t)}</div>`).join('') + lines.join('');
+  tipEl.style.visibility = 'visible'; tipEl.style.opacity = 1;
+  const r = chart.canvas.getBoundingClientRect(), w = tipEl.offsetWidth, h = tipEl.offsetHeight;
+  const gap = tipTouch ? 56 : 14;
+  const px = r.left + scrollX + tooltip.caretX, py = r.top + scrollY + tooltip.caretY;
+  let top = py - h - gap; if(top < scrollY + 8) top = py + gap;
+  const left = Math.min(Math.max(px - w/2, scrollX + 8), scrollX + vw() - w - 8);
+  tipEl.style.left = left + 'px'; tipEl.style.top = top + 'px';
+}
+function bindTipTouch(canvas){
+  canvas.addEventListener('pointerdown', e => { tipTouch = e.pointerType !== 'mouse'; });
+  canvas.addEventListener('touchstart', () => { clearTimeout(tipTimer); tipHolding = false; tipTouch = true; }, {passive:true});
+  canvas.addEventListener('touchend', () => {
+    tipHolding = true; clearTimeout(tipTimer);
+    tipTimer = setTimeout(() => {
+      tipHolding = false; hideTip();
+      const ch = Chart.getChart(canvas);
+      if(ch){ ch.setActiveElements([]); ch.tooltip.setActiveElements([], {x:0,y:0}); ch.update('none'); }
+    }, TIP_HOLD_MS);
+  }, {passive:true});
+}
+
+function baseOpts(){
+  Chart.defaults.color = css('--muted');
+  Chart.defaults.borderColor = css('--line');
+  Chart.defaults.font.family = 'system-ui,-apple-system,"Segoe UI",Roboto,sans-serif';
+  Object.assign(Chart.defaults.plugins.tooltip,{enabled:false, external:extTip});
+  return {responsive:true, maintainAspectRatio:false, animation:false, clip:false,
+    layout:{padding:{right:8,top:14,bottom:4}},
+    interaction:{mode:'index',intersect:false},
+    plugins:{legend:{position:'top',labels:{usePointStyle:true,boxWidth:8,padding:14,color:'#cfeaff'}}}};
+}
+const vw = () => document.documentElement.clientWidth;
+const isPhone = () => matchMedia('(max-width:640px)').matches;
+const xTicks = () => ({autoSkip:true, maxRotation:45, minRotation:0, maxTicksLimit: vw()<500?8:vw()<800?12:25});
+const axTitle = (t,color) => ({display:true,text:t,color:color||css('--muted'),font:{weight:'600'}});
+
+// ---------- Selection: one row per day (whole account = sales campaign) ----------
+const SUMK=['gasto','alcance','impr','conv','clics','p3','thru'];
+const inRange = r => r.dia>=d1.value && r.dia<=d2.value;
+const isFull = () => d1.value<=MIN && d2.value>=MAX;
+function totals(R){ const A={}; SUMK.forEach(k=>A[k]=sum(R,k)); A.dias=R.filter(r=>r.gasto>0).length; A.n=R.length; return A; }
+
+// ---------- KPI cards ----------
+function kpiDefs(A){
+  const p100=(x,y)=>y?x/y*100:null, hook=p100(A.p3,A.impr), cons=p100(A.thru,A.p3), tr=p100(A.thru,A.impr), ce=p100(A.conv,A.clics);
+  const tg=(v,min,txt)=>v==null||!isFinite(v)?'':`<span class="tag ${v>=min?'ok':'bad'}">${txt}</span>`;
+  return [
+    {b:'Inversión', c:'--gasto', items:[
+      ['Importe gastado', cop(A.gasto), `${A.dias} de ${A.n} días con pauta`],
+      ['Costo por conversación', A.conv?cop(div(A.gasto,A.conv)):'n/d', 'Gasto ÷ conversaciones iniciadas'],
+      ['CPM', A.impr?cop(div(A.gasto,A.impr)*1000):'n/d', 'Costo por 1.000 impresiones'],
+      ['Gasto promedio por día con pauta', A.dias?cop(A.gasto/A.dias):'n/d', 'Sin contar los días sin inversión'],
+    ]},
+    {b:'Alcance y entrega', c:'--alcance', items:[
+      ['Alcance', (A.n>1?'≈':'')+int(A.alcance), 'Suma de los días: puede contar personas repetidas'],
+      ['Impresiones', int(A.impr)],
+      ['Frecuencia', A.alcance?(A.n>1?'≈':'')+dec2(A.impr/A.alcance):'n/d', 'Impresiones ÷ alcance'],
+      ['CTR (enlace)', pd(A.clics,A.impr), `${int(A.clics)} clics ÷ impresiones`],
+    ]},
+    {b:'Video', c:'--hook', items:[
+      ['Reproducciones de 3 s', int(A.p3), 'Calculado con el % Hook del informe'],
+      ['ThruPlays', int(A.thru), `${pct(tr)} de las impresiones (meta del informe ≥10 %)`],
+      ['% Hook '+tg(hook,30,'meta ≥30 %'), pct(hook), '3 s ÷ impresiones'],
+      ['% Consumo '+tg(cons,15,'meta ≥15 %'), pct(cons), 'ThruPlays ÷ reproducciones de 3 s'],
+    ]},
+    {b:'Conversaciones', c:'--conv', items:[
+      ['Conversaciones con mensajes iniciadas', int(A.conv), 'WhatsApp, campaña de venta'],
+      ['Tasa de conversión '+tg(ce,40,'meta ≥40 %'), pct(ce), 'Conversaciones ÷ clics en el enlace'],
+      ['Conversaciones por día con pauta', A.dias?dec2(A.conv/A.dias):'n/d', 'Promedio diario'],
+    ]},
+  ];
+}
+let kTab = 0;
+const KTAB_NAMES = ['Inversión','Alcance','Video','Conversaciones'];
+function renderKPIs(A){
+  const host = document.getElementById('kpiBlocks'), defs = kpiDefs(A);
+  kTab = Math.min(kTab, defs.length-1);
+  host.innerHTML =
+    '<div class="ktabs" role="tablist">'+defs.map((b,i)=>`<button role="tab" data-k="${i}" class="${i===kTab?'on':''}" style="--tab:var(${b.c})" aria-selected="${i===kTab}"><i style="background:var(${b.c});color:var(${b.c})"></i>${KTAB_NAMES[i]||b.b} <span>${b.items.length}</span></button>`).join('')+'</div>'+
+    defs.map((b,i)=>`<div class="block${i===kTab?' show':''}" role="tabpanel"><h3><i style="background:var(${b.c});color:var(${b.c})"></i>${b.b}</h3><div class="kpis">`+
+      b.items.map(([l,v,n],j)=>`<div class="kpi${i===0&&j===0?' hero':''}" style="--accent:var(${l==='Importe gastado'?'--gasto':b.c})"><div class="l">${l}</div><div class="v">${String(v).replace(/ COP$/,'<small>COP</small>')}</div>${n?`<div class="n">${n}</div>`:''}</div>`).join('')+'</div></div>').join('')+
+    '<div class="kdots">'+defs.map((b,i)=>`<b class="${i===kTab?'on':''}"></b>`).join('')+'</div>';
+}
+function showKTab(i){
+  const host = document.getElementById('kpiBlocks'), n = host.querySelectorAll('.block').length;
+  kTab = (i+n)%n;
+  host.querySelectorAll('.block').forEach((b,j)=>b.classList.toggle('show',j===kTab));
+  host.querySelectorAll('.ktabs button').forEach((b,j)=>{ b.classList.toggle('on',j===kTab); b.setAttribute('aria-selected',j===kTab); if(j===kTab) b.scrollIntoView({block:'nearest',inline:'center',behavior:'smooth'}); });
+  host.querySelectorAll('.kdots b').forEach((b,j)=>b.classList.toggle('on',j===kTab));
+}
+
+// ---------- Charts ----------
+function mk(id, cfg){ if(charts[id]) charts[id].destroy(); charts[id] = new Chart(document.getElementById(id), cfg); }
+function empty(id, msg){ const e=document.getElementById(id); e.style.display = msg?'flex':'none'; e.textContent = msg||''; }
+
+function chart1(R){
+  const V=R.filter(r=>r.impr>=100), hk=css('--hook'), cs=css('--consumo');
+  empty('e1', V.length?'':'No hay días con suficientes impresiones en este rango.');
+  const o=baseOpts();
+  o.plugins.tooltip={callbacks:{title:i=>dLabel(V[i[0].dataIndex].dia), label:c=>c.dataset.meta?null:`${c.dataset.label}: ${pct(c.parsed.y)}`,
+    afterBody:i=>{const r=V[i[0].dataIndex]; return [`Impresiones: ${int(r.impr)}`,`Reproducciones de 3 s: ${int(r.p3)}`,`ThruPlays: ${int(r.thru)}`];}}};
+  o.scales={x:{ticks:xTicks(),grid:{display:false},title:axTitle('Fecha (noviembre 2026)')},y:{min:0,suggestedMax:40,ticks:{callback:v=>v+' %'},title:axTitle('Porcentaje (%)')}};
+  mk('c1',{type:'line',data:{labels:V.map(r=>dLabel(r.dia)),datasets:[
+    {label:'% Hook',data:V.map(r=>div(r.p3,r.impr)*100),borderColor:hk,backgroundColor:hk,tension:.3,pointRadius:3,borderWidth:2},
+    {label:'% Consumo',data:V.map(r=>div(r.thru,r.p3)*100),borderColor:cs,backgroundColor:cs,tension:.3,pointRadius:3,borderWidth:2},
+    {label:'Meta Hook 30 %',meta:1,data:V.map(()=>30),borderColor:hk,backgroundColor:hk,borderDash:[6,4],borderWidth:1.2,pointRadius:0,pointHoverRadius:0,pointStyle:'line'},
+    {label:'Meta Consumo 15 %',meta:1,data:V.map(()=>15),borderColor:cs,backgroundColor:cs,borderDash:[6,4],borderWidth:1.2,pointRadius:0,pointHoverRadius:0,pointStyle:'line'}]},options:o});
+}
+function chart2(A){
+  const steps=[['Impresiones',A.impr,'--gasto'],['Reproducciones 3 s',A.p3,'--hook'],['ThruPlays',A.thru,'--consumo'],['Clics en el enlace',A.clics,'--alcance'],['Conversaciones',A.conv,'--conv']];
+  empty('e2', A.impr?'':'No hubo entrega en este rango de fechas.');
+  const o=baseOpts(); o.indexAxis='y'; o.plugins.legend={display:false}; o.layout.padding.right=isPhone()?96:120;
+  o.interaction={mode:'nearest',intersect:false,axis:'y'};
+  o.plugins.tooltip={callbacks:{label:c=>{const j=c.dataIndex; return [`${int(steps[j][1])}`, j?`${pct(div(steps[j][1],steps[j-1][1])*100)} del paso anterior`:'Punto de partida'];}}};
+  o.scales={x:{type:'logarithmic',min:1,ticks:{callback:v=>{const l=Math.log10(v);return Math.abs(l-Math.round(l))<1e-9?int(v):'';}},title:axTitle('Cantidad (escala log.)')},y:{grid:{display:false},ticks:{font:{size:isPhone()?10:12}}}};
+  mk('c2',{type:'bar',data:{labels:steps.map(s=>s[0]),datasets:[{label:'Cantidad',data:steps.map(s=>Math.max(s[1],0.0001)),backgroundColor:steps.map(s=>css(s[2])),borderRadius:5,
+    valueLabel:(v,j)=>`${int(steps[j][1])}${j?' · '+pct(div(steps[j][1],steps[j-1][1])*100):''}`}]},options:o});
+}
+function dualDaily(id, R, lineKey, lineLabel, lineColorVar, lineAxis, tipFn){
+  const o = baseOpts(), g=css('--gasto'), lc=css(lineColorVar);
+  o.plugins.tooltip={callbacks:{title:i=>dLabel(R[i[0].dataIndex].dia), label:()=>null, afterBody:i=>tipFn(R[i[0].dataIndex])}};
+  o.scales={x:{ticks:xTicks(),grid:{display:false},title:axTitle('Fecha (noviembre 2026)')},
+    y:{beginAtZero:true,position:'left',ticks:{color:g,callback:v=>copS(v)},title:axTitle('Gasto (COP)',g)},
+    y1:{beginAtZero:true,position:'right',grid:{drawOnChartArea:false},ticks:{color:lc,callback:v=>int(v)},title:axTitle(lineAxis,lc)}};
+  mk(id,{data:{labels:R.map(r=>dLabel(r.dia)),datasets:[
+    {type:'line',label:lineLabel,data:R.map(r=>r[lineKey]),borderColor:lc,backgroundColor:lc,yAxisID:'y1',tension:.3,pointRadius:3,borderWidth:2},
+    {type:'bar',label:'Gasto',data:R.map(r=>r.gasto),backgroundColor:g,borderRadius:4,yAxisID:'y'}]},options:o});
+}
+function weekRows(){
+  // Weeks outside the range keep their full totals but are dimmed
+  return WEEKS.map(([nm,a,b])=>{ const W=D.filter(r=>r.dia>=a&&r.dia<=b), R=W.filter(inRange); return Object.assign(totals(R.length?R:W),{nm,on:R.length>0}); });
+}
+function chart5(W){
+  const V=W.filter(w=>w.on), g=css('--gasto'), cc=css('--conv');
+  empty('e5', V.some(w=>w.gasto>0)?'':'No hubo inversión en este rango de fechas.');
+  const o=baseOpts();
+  o.plugins.tooltip={callbacks:{title:i=>'Semana '+V[i[0].dataIndex].nm,label:()=>null,afterBody:i=>{const w=V[i[0].dataIndex];
+    return [`Gasto: ${cop(w.gasto)}`,`Conversaciones: ${int(w.conv)}`,`Costo por conversación: ${w.conv?cop(w.gasto/w.conv):'n/d'}`,`CPM: ${w.impr?cop(w.gasto/w.impr*1000):'n/d'}`];}}};
+  o.scales={x:{grid:{display:false},title:axTitle('Semana')},
+    y:{beginAtZero:true,ticks:{color:g,callback:v=>copS(v)},title:axTitle('Gasto (COP)',g)},
+    y1:{beginAtZero:true,position:'right',grid:{drawOnChartArea:false},ticks:{color:cc,callback:v=>copS(v)},title:axTitle('Costo por conversación (COP)',cc)}};
+  mk('c5',{data:{labels:V.map(w=>w.nm),datasets:[
+    {type:'line',label:'Costo por conversación',data:V.map(w=>w.conv?w.gasto/w.conv:null),borderColor:cc,backgroundColor:cc,yAxisID:'y1',pointRadius:5,borderWidth:2,tension:0,valueLabel:v=>v==null?null:copS(v)},
+    {type:'bar',label:'Gasto',data:V.map(w=>w.gasto),backgroundColor:g,borderRadius:5,yAxisID:'y',maxBarThickness:90}]},options:o});
+}
+function semTable(W){
+  const tot=sum(W.filter(w=>w.on),'gasto');
+  document.getElementById('tSem').innerHTML='<thead><tr><th>Semana</th><th class="num">Inversión</th><th class="num">% inversión</th><th class="num">Alcance</th><th class="num">Impresiones</th><th class="num">Conversaciones</th><th class="num">Costo por conversación</th><th class="num">CPM</th><th class="num">CTR</th><th class="num">% Hook</th><th class="num">Tasa de conversión</th></tr></thead><tbody>'+
+    W.map(w=>`<tr class="${w.on?'':'dim'}"><td><b>${w.nm}</b></td><td class="num" data-l="Inversión">${cop(w.gasto)}</td><td class="num" data-l="% inversión">${w.on?pd(w.gasto,tot):'—'}</td><td class="num" data-l="Alcance">≈${int(w.alcance)}</td><td class="num" data-l="Impresiones">${int(w.impr)}</td><td class="num" data-l="Conversaciones">${int(w.conv)}</td><td class="num" data-l="Costo por conversación">${w.conv?cop(w.gasto/w.conv):'n/d'}</td><td class="num" data-l="CPM">${w.impr?cop(w.gasto/w.impr*1000):'n/d'}</td><td class="num" data-l="CTR">${pd(w.clics,w.impr)}</td><td class="num" data-l="% Hook">${pd(w.p3,w.impr)}</td><td class="num" data-l="Tasa de conversión">${pd(w.conv,w.clics)}</td></tr>`).join('')+'</tbody>';
+}
+function chart6(R){
+  const G=WD.map(()=>({gasto:0,conv:0,n:0}));
+  R.forEach(r=>{const o=G[wday(r.dia)]; o.gasto+=r.gasto; o.conv+=r.conv; o.n++;});
+  const idx=G.map((g,i)=>i).filter(i=>G[i].n>0), cc=css('--conv'), g=css('--gasto');
+  empty('e6', R.some(r=>r.gasto>0)?'':'No hubo inversión en este rango de fechas.');
+  const o=baseOpts();
+  o.plugins.tooltip={callbacks:{title:i=>WD[idx[i[0].dataIndex]],label:()=>null,afterBody:i=>{const x=G[idx[i[0].dataIndex]];
+    return [`Conversaciones: ${int(x.conv)}`,`Gasto: ${cop(x.gasto)}`,`Costo por conversación: ${x.conv?cop(x.gasto/x.conv):'n/d'}`,`Fechas incluidas: ${x.n}`];}}};
+  o.scales={x:{grid:{display:false},title:axTitle('Día de la semana'),ticks:{callback:(v,i)=>isPhone()?WD[idx[i]].slice(0,3):WD[idx[i]]}},
+    y:{beginAtZero:true,ticks:{color:cc,callback:v=>int(v)},title:axTitle('Conversaciones (cantidad)',cc)},
+    y1:{beginAtZero:true,position:'right',grid:{drawOnChartArea:false},ticks:{color:g,callback:v=>copS(v)},title:axTitle('Costo por conversación (COP)',g)}};
+  mk('c6',{data:{labels:idx.map(i=>WD[i]),datasets:[
+    {type:'line',label:'Costo por conversación',data:idx.map(i=>G[i].conv?G[i].gasto/G[i].conv:null),borderColor:g,backgroundColor:g,yAxisID:'y1',pointRadius:5,borderWidth:2,tension:0,valueLabel:v=>v==null?null:copS(v)},
+    {type:'bar',label:'Conversaciones',data:idx.map(i=>G[i].conv),backgroundColor:cc,borderRadius:5,yAxisID:'y',maxBarThickness:70,valueLabel:v=>int(v)}]},options:o});
+}
+function strip(id, A, withReach){
+  document.getElementById(id).innerHTML =
+    `<span class="m"><b>${int(A.conv)}</b> mensajes recibidos</span><span><b>${copS(A.gasto)}</b> invertidos</span>`+
+    `<span><b>${A.conv?copS(A.gasto/A.conv):'n/d'}</b> por mensaje</span>`+
+    (withReach?`<span><b>${A.n>1?'≈':''}${int(A.alcance)}</b> personas alcanzadas</span>`:'');
+}
+
+function render(){
+  const R=D.filter(inRange), A=totals(R), full=isFull();
+  document.getElementById('selInfo').textContent = `Mostrando: Campaña de venta (toda la cuenta) · ${full?'1 al 25 de noviembre':dLabel(d1.value)+' a '+dLabel(d2.value)} · ${A.dias} día${A.dias===1?'':'s'} con pauta`;
+  document.getElementById('notice').innerHTML = full ? '' : 'Rango de fechas parcial: todas las cifras se recalculan para los días elegidos.';
+  renderKPIs(A);
+  chart1(R); chart2(A);
+  const none = A.gasto>0 ? '' : 'No hubo inversión en este rango de fechas.';
+  empty('e4',none);
+  strip('ss4',A,true);
+  dualDaily('c4',R,'conv','Mensajes recibidos','--conv','Mensajes (cantidad)',r=>[`Gasto: ${cop(r.gasto)}`,`Mensajes recibidos: ${int(r.conv)}`,`Costo por mensaje: ${r.conv?cop(r.gasto/r.conv):'n/d'}`]);
+  chart6(R);
+  const W=weekRows(); chart5(W); semTable(W);
+}
+
+const d1=document.getElementById('d1'), d2=document.getElementById('d2');
+[d1,d2].forEach(i=>i.addEventListener('change',()=>{
+  if(!d1.value) d1.value=MIN; if(!d2.value) d2.value=MAX;
+  if(d1.value>d2.value){ const t=d1.value; d1.value=d2.value; d2.value=t; } render(); }));
+document.getElementById('dReset').addEventListener('click',()=>{d1.value=MIN; d2.value=MAX; render();});
+let rt, lastW = vw();
+window.addEventListener('resize',()=>{ if(vw()===lastW) return; lastW=vw(); clearTimeout(rt); rt=setTimeout(render,250); });
+['c1','c2','c4','c5','c6'].forEach(id=>bindTipTouch(document.getElementById(id)));
+const kHost = document.getElementById('kpiBlocks');
+kHost.addEventListener('click', e => { const b=e.target.closest('.ktabs button'); if(b) showKTab(+b.dataset.k); });
+let kx=null, ky=null;
+kHost.addEventListener('touchstart', e => { if(e.target.closest('.ktabs')) { kx=null; return; } kx=e.touches[0].clientX; ky=e.touches[0].clientY; }, {passive:true});
+kHost.addEventListener('touchend', e => {
+  if(kx==null || !isPhone()) return;
+  const dx=e.changedTouches[0].clientX-kx, dy=e.changedTouches[0].clientY-ky; kx=null;
+  if(Math.abs(dx)>50 && Math.abs(dx)>Math.abs(dy)*1.5) showKTab(kTab + (dx<0?1:-1));
+}, {passive:true});
+
+const side=document.getElementById('side'), backdrop=document.getElementById('backdrop');
+const toggleMenu = open => { side.classList.toggle('open',open); backdrop.classList.toggle('open',open); document.body.classList.toggle('lock',open); };
+document.getElementById('menuBtn').addEventListener('click',()=>toggleMenu(true));
+backdrop.addEventListener('click',()=>toggleMenu(false));
+const navLinks=[...document.querySelectorAll('#nav a')];
+navLinks.forEach(a=>a.addEventListener('click',()=>{ toggleMenu(false); if(a.getAttribute('href')==='#s-find') document.getElementById('findDrop').open=true; }));
+const secs=navLinks.map(a=>document.querySelector(a.getAttribute('href')));
+function markNav(){
+  let cur=0; secs.forEach((s,i)=>{ if(s.getBoundingClientRect().top<=140) cur=i; });
+  if(innerHeight+scrollY>=document.documentElement.scrollHeight-4) cur=secs.length-1;
+  navLinks.forEach((a,i)=>a.classList.toggle('act',i===cur));
+}
+window.addEventListener('scroll',markNav,{passive:true}); markNav();
+render();
+</script>
+</body>
+</html>
